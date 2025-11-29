@@ -1,5 +1,6 @@
 package com.auth.mini_kafka.broker;
 
+import com.auth.mini_kafka.model.MessageRecord;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -7,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 
 @Component
 public class BrokerNode {
@@ -29,6 +31,15 @@ public class BrokerNode {
 
         int partition = topicManager.pickPartition(topic, key);
         Long offset = topicManager.appendToPartition(topic, partition, key, value);
+        ProduceResponse resp = new ProducerResponse();
+        resp.setTopic(topic);
+        resp.setPartition(partition);
+        resp.setOffset(offset);
 
+        return resp;
+    }
+
+    public List<MessageRecord> readMessage(String topic, int partition, Long offset, int maxMessage) {
+        return topicManager.readFromPartition(topic, partition, offset, maxMessage);
     }
 }
